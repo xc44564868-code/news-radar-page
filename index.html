@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@600;800&family=IBM+Plex+Mono:wght@400;500&display=swap">
 <style>
-/* 布局：一列选题单，顶部吸附的日期与筛选条；每条一张卡，标题最大，批示按钮在卡底 */
+/* 布局：一列选题单，顶部吸附的日期、双池与筛选条；每条一张卡，标题最大，批示按钮在卡底 */
 :root {
   --paper: #eef0f2;
   --sheet: #fbfcfd;
@@ -17,6 +17,8 @@
   --rule: #d5dae0;
   --pencil: #c2361f;
   --pencil-soft: #f6dcd6;
+  --auto: #1d5c96;
+  --auto-soft: #dceaf7;
   --ok: #2f7a4f;
   --ok-soft: #dcefe3;
   --warn: #9a6a07;
@@ -30,22 +32,22 @@
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     --paper: #12161b; --sheet: #1a2028; --ink: #e6e9ed; --muted: #9aa5b1; --rule: #2c3540;
-    --pencil: #ff6b57; --pencil-soft: #3a211d; --ok: #6fcf97; --ok-soft: #1c3226;
-    --warn: #e6b84f; --warn-soft: #362c14; --bad: #ff8a7a; --bad-soft: #3a201c;
+    --pencil: #ff6b57; --pencil-soft: #3a211d; --auto: #6cb4f5; --auto-soft: #1b2e40;
+    --ok: #6fcf97; --ok-soft: #1c3226; --warn: #e6b84f; --warn-soft: #362c14; --bad: #ff8a7a; --bad-soft: #3a201c;
     color-scheme: dark;
   }
 }
 :root[data-theme="dark"] {
   --paper: #12161b; --sheet: #1a2028; --ink: #e6e9ed; --muted: #9aa5b1; --rule: #2c3540;
-  --pencil: #ff6b57; --pencil-soft: #3a211d; --ok: #6fcf97; --ok-soft: #1c3226;
-  --warn: #e6b84f; --warn-soft: #362c14; --bad: #ff8a7a; --bad-soft: #3a201c;
+  --pencil: #ff6b57; --pencil-soft: #3a211d; --auto: #6cb4f5; --auto-soft: #1b2e40;
+  --ok: #6fcf97; --ok-soft: #1c3226; --warn: #e6b84f; --warn-soft: #362c14; --bad: #ff8a7a; --bad-soft: #3a201c;
   color-scheme: dark;
 }
 body { margin: 0; background: var(--paper); color: var(--ink); font-family: var(--sans); font-size: 15px; line-height: 1.6; }
 body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--paper); }
 .wrap { max-width: 760px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 20px 48px; }
 
-header.top { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: var(--paper); padding-block: 12px 10px; border-bottom: 1px solid var(--rule); display: grid; gap: 10px; }
+header.top { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: var(--paper); padding-block: 12px 10px; border-bottom: 1px solid var(--rule); display: grid; gap: 9px; }
 .brand { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
 .brand h1 { font-family: var(--serif); font-weight: 800; font-size: 26px; letter-spacing: 0.04em; margin: 0; text-wrap: balance; }
 .head-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
@@ -53,11 +55,23 @@ header.top { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; b
 .tally b { color: var(--ink); font-weight: 500; }
 .mini-btn { font: inherit; font-size: 12px; padding: 3px 10px; border-radius: 999px; border: 1px solid var(--rule); background: var(--sheet); color: var(--muted); cursor: pointer; }
 .mini-btn:hover { color: var(--ink); border-color: var(--muted); }
-.row { display: flex; gap: 6px; flex-wrap: wrap; }
+.row { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+.row[hidden] { display: none; }
 .chip { font: inherit; font-size: 13px; padding: 4px 10px; border-radius: 999px; border: 1px solid var(--rule); background: var(--sheet); color: var(--ink); cursor: pointer; }
 .chip[aria-pressed="true"] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
 .chip.date { font-family: var(--mono); font-size: 12px; }
-.chip:focus-visible, button:focus-visible, textarea:focus-visible, input:focus-visible, a:focus-visible { outline: 2px solid var(--pencil); outline-offset: 2px; }
+.pool-tab { font: inherit; font-size: 13px; font-weight: 600; padding: 5px 13px; border-radius: 8px; border: 1px solid var(--rule); background: var(--sheet); color: var(--ink); cursor: pointer; }
+.pool-tab[aria-pressed="true"] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+.pool-tab.auto[aria-pressed="true"] { background: var(--auto); border-color: var(--auto); color: #fff; }
+.pool-tab .cnt { font-family: var(--mono); font-size: 12px; opacity: 0.8; margin-left: 4px; font-weight: 400; }
+.chip:focus-visible, .pool-tab:focus-visible, button:focus-visible, textarea:focus-visible, input:focus-visible, a:focus-visible { outline: 2px solid var(--pencil); outline-offset: 2px; }
+
+.auto-bar { background: var(--auto-soft); border: 1px solid var(--auto); border-radius: 8px; padding: 8px 12px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; font-size: 13px; }
+.auto-bar[hidden] { display: none; }
+.auto-bar .info { color: var(--ink); }
+.auto-bar .info small { color: var(--muted); display: block; font-size: 12px; }
+.auto-bar button.dispatch-btn { font: inherit; font-size: 13px; font-weight: 600; padding: 5px 14px; border-radius: 6px; border: 1px solid var(--auto); background: var(--auto); color: #fff; cursor: pointer; }
+.auto-bar button.dispatch-btn:disabled { opacity: 0.5; cursor: not-allowed; }
 
 .setup { background: var(--sheet); border: 1px solid var(--rule); border-radius: 10px; padding: 18px 18px 16px; display: grid; gap: 12px; margin-top: 14px; }
 .setup[hidden] { display: none; }
@@ -77,14 +91,19 @@ main { display: grid; gap: 14px; margin-top: 16px; }
 
 article.card { background: var(--sheet); border: 1px solid var(--rule); border-radius: 10px; padding: 16px 16px 14px; display: grid; gap: 10px; min-width: 0; position: relative; }
 article.card.use { border-color: var(--pencil); box-shadow: inset 4px 0 0 var(--pencil); }
+article.card.auto-item.use { border-color: var(--auto); box-shadow: inset 4px 0 0 var(--auto); }
 article.card.skip { opacity: 0.55; }
 .slug { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; font-size: 12px; color: var(--muted); }
 .slug .no { font-family: var(--mono); color: var(--ink); }
 .tag { font-size: 12px; padding: 1px 8px; border-radius: 4px; background: var(--paper); color: var(--muted); }
+.tag.pool-auto { background: var(--auto-soft); color: var(--auto); font-weight: 500; }
+.tag.ds-ready { background: var(--warn-soft); color: var(--warn); }
+.tag.ds-dispatched, .tag.ds-done { background: var(--ok-soft); color: var(--ok); }
 .zh { font-family: var(--mono); font-size: 12px; padding: 1px 8px; border-radius: 4px; }
 .zh.orphan { background: var(--ok-soft); color: var(--ok); }
 .zh.angle { background: var(--warn-soft); color: var(--warn); }
 .zh.stale { background: var(--bad-soft); color: var(--bad); }
+.zh.hot { background: var(--auto-soft); color: var(--auto); }
 .level { font-size: 12px; color: var(--muted); }
 h2.title { font-family: var(--serif); font-weight: 600; font-size: 20px; line-height: 1.45; margin: 0; text-wrap: balance; }
 .alt { font-family: var(--serif); font-size: 16px; color: var(--muted); margin: 0; }
@@ -102,6 +121,7 @@ details.story p { margin: 6px 0 0; white-space: pre-wrap; }
 .actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
 .actions button { font: inherit; font-size: 14px; padding: 6px 16px; border-radius: 6px; border: 1px solid var(--rule); background: var(--sheet); color: var(--ink); cursor: pointer; }
 .actions button.use[aria-pressed="true"] { background: var(--pencil); border-color: var(--pencil); color: #fff; }
+article.card.auto-item .actions button.use[aria-pressed="true"] { background: var(--auto); border-color: var(--auto); color: #fff; }
 .actions button.skip[aria-pressed="true"] { background: var(--muted); border-color: var(--muted); color: var(--sheet); }
 .actions .saved { font-size: 12px; color: var(--muted); margin-left: auto; }
 .actions .saved.err { color: var(--bad); }
@@ -123,13 +143,12 @@ details.story p { margin: 6px 0 0; white-space: pre-wrap; }
       </div>
     </div>
     <div class="row" id="days" aria-label="日期"></div>
-    <div class="row" id="filters" aria-label="筛选">
-      <button class="chip" data-f="all" aria-pressed="true">全部</button>
-      <button class="chip" data-f="孤儿时政" aria-pressed="false">孤儿时政</button>
-      <button class="chip" data-f="战场离奇事" aria-pressed="false">战场离奇事</button>
-      <button class="chip" data-f="热点冷门角度" aria-pressed="false">热点冷门角度</button>
-      <button class="chip" data-f="pending" aria-pressed="false">只看没批的</button>
+    <div class="row" id="pools" aria-label="选题池" hidden></div>
+    <div class="auto-bar" id="auto-bar" hidden>
+      <div class="info" id="auto-bar-info"></div>
+      <button class="dispatch-btn" id="btn-confirm-auto" type="button">确认已选，交给 Bot</button>
     </div>
+    <div class="row" id="filters" aria-label="筛选"></div>
   </header>
 
   <section class="setup" id="setup" hidden>
@@ -153,7 +172,7 @@ details.story p { margin: 6px 0 0; white-space: pre-wrap; }
   <main id="list">
     <div class="empty">
       <h2>还没有加载选题</h2>
-      <p>跑完今天的选题并推送后，清单会出现在这里。每条都可以点「采用」或「不要」，也可以填等级（A/B/C/D）、理由或改写标题，下次跑选题时会自动读回样本库。</p>
+      <p>跑完今天的选题并推送后，清单会出现在这里。每条都可以点「采用」或「不要」，也可以填等级（A/B/C/D）、理由或改写标题，下次跑选题时会自动分池读回规则库。</p>
     </div>
   </main>
 </div>
@@ -165,6 +184,8 @@ details.story p { margin: 6px 0 0; white-space: pre-wrap; }
   const LS_TOKEN = "radar_gh_token";
   const LS_REPO = "radar_gh_repo";
   const DIRTY_PREFIX = "radar_dirty_";
+  const DIRTY_META_PREFIX = "radar_meta_dirty_";
+  const KIND_ORDER = ["孤儿时政", "热点冷门角度", "战场离奇事", "俄乌本土战况", "日本稀土", "国际热点"];
 
   const $ = (s, r = document) => r.querySelector(s);
   const el = (tag, cls, text) => {
@@ -174,20 +195,33 @@ details.story p { margin: 6px 0 0; white-space: pre-wrap; }
     return n;
   };
 
-  // 支持 #token=... 一键免输导入，导入后立即抹除地址栏 hash
-  if (location.hash && location.hash.includes("token=")) {
+  // 解析 URL hash / query：支持 #token=... 一键导入（立即抹除 token）以及 #pool=auto&date=YYYY-MM-DD 直达
+  let initialPool = null;
+  let initialDate = null;
+  const qp = new URLSearchParams(location.search);
+  if (qp.get("pool")) initialPool = qp.get("pool").trim().toLowerCase();
+  if (qp.get("date")) initialDate = qp.get("date").trim();
+  if (location.hash) {
     const hp = new URLSearchParams(location.hash.slice(1));
     const ht = (hp.get("token") || "").trim();
     const hr = (hp.get("repo") || "").trim();
-    if (ht) localStorage.setItem(LS_TOKEN, ht);
-    if (hr) localStorage.setItem(LS_REPO, hr);
-    history.replaceState(null, "", location.pathname + location.search);
+    if (hp.get("pool")) initialPool = hp.get("pool").trim().toLowerCase();
+    if (hp.get("date")) initialDate = hp.get("date").trim();
+    if (ht || hr) {
+      if (ht) localStorage.setItem(LS_TOKEN, ht);
+      if (hr) localStorage.setItem(LS_REPO, hr);
+      hp.delete("token");
+      hp.delete("repo");
+      const rest = hp.toString();
+      history.replaceState(null, "", location.pathname + location.search + (rest ? "#" + rest : ""));
+    }
   }
+  if (initialPool && !["manual", "auto", "all"].includes(initialPool)) initialPool = null;
 
   const isLocalApi =
     location.protocol.startsWith("http") &&
     (location.hostname === "127.0.0.1" || location.hostname === "localhost") &&
-    !new URLSearchParams(location.search).has("gh");
+    !qp.has("gh");
 
   const state = {
     mode: isLocalApi ? "local" : "github",
@@ -195,16 +229,33 @@ details.story p { margin: 6px 0 0; white-space: pre-wrap; }
     repo: localStorage.getItem(LS_REPO) || DEFAULT_REPO,
     branch: DEFAULT_BRANCH,
     days: [],
-    day: null,
+    day: initialDate || null,
     items: [],
     dayDocs: {},
     dayShas: {},
     dirty: {},
+    dirtyMeta: {},
     timers: {},
     inFlight: {},
     savedEls: {},
+    pool: initialPool || "manual",
+    userPickedPool: Boolean(initialPool),
     filter: "all",
   };
+
+  function itemPool(it) {
+    return (it && it.pool && String(it.pool).toLowerCase() === "auto") ? "auto" : "manual";
+  }
+
+  function hasAutoPool(items = state.items) {
+    return items.some(i => itemPool(i) === "auto");
+  }
+
+  function currentPoolItems() {
+    if (!hasAutoPool()) return state.items;
+    if (state.pool === "all") return state.items;
+    return state.items.filter(i => itemPool(i) === state.pool);
+  }
 
   function b64ToUtf8(b64) {
     const bin = atob(b64.replace(/\s+/g, ""));
@@ -247,6 +298,29 @@ details.story p { margin: 6px 0 0; white-space: pre-wrap; }
       if (Object.keys(d).length === 0) localStorage.removeItem(DIRTY_PREFIX + day);
       else localStorage.setItem(DIRTY_PREFIX + day, JSON.stringify(d));
     } catch (_) {}
+  }
+
+  function loadDirtyMetaFromStorage(day) {
+    if (state.dirtyMeta[day] !== undefined) return state.dirtyMeta[day];
+    try {
+      const raw = localStorage.getItem(DIRTY_META_PREFIX + day);
+      state.dirtyMeta[day] = raw ? JSON.parse(raw) : null;
+    } catch (_) {
+      state.dirtyMeta[day] = null;
+    }
+    return state.dirtyMeta[day];
+  }
+
+  function persistDirtyMetaToStorage(day) {
+    const m = state.dirtyMeta[day];
+    try {
+      if (!m) localStorage.removeItem(DIRTY_META_PREFIX + day);
+      else localStorage.setItem(DIRTY_META_PREFIX + day, JSON.stringify(m));
+    } catch (_) {}
+  }
+
+  function hasPendingChanges(day) {
+    return Object.keys(loadDirtyFromStorage(day)).length > 0 || Boolean(loadDirtyMetaFromStorage(day));
   }
 
   function ghHeaders() {
@@ -312,23 +386,44 @@ details.story p { margin: 6px 0 0; white-space: pre-wrap; }
     return await ghGetJson(`data/days/${day}.json`);
   }
 
-  function applyDirtyPatches(doc, dirtyMap) {
-    const ids = Object.keys(dirtyMap || {});
-    if (!ids.length || !Array.isArray(doc.items)) return false;
+  function applyDirtyPatches(doc, dirtyMap, dirtyMeta) {
     let touched = false;
-    doc.items.forEach((it, idx) => {
-      const itemId = it.id || `${doc.date}-${String(it.order || idx + 1).padStart(2, "0")}`;
-      it.id = itemId;
-      if (dirtyMap[itemId]) {
-        Object.assign(it, dirtyMap[itemId]);
-        touched = true;
-      }
-    });
+    const ids = Object.keys(dirtyMap || {});
+    if (ids.length && Array.isArray(doc.items)) {
+      doc.items.forEach((it, idx) => {
+        const itemId = it.id || `${doc.date}-${String(it.order || idx + 1).padStart(2, "0")}`;
+        it.id = itemId;
+        if (dirtyMap[itemId]) {
+          Object.assign(it, dirtyMap[itemId]);
+          touched = true;
+        }
+      });
+    }
+    if (dirtyMeta && typeof dirtyMeta === "object") {
+      doc.autoPool = Object.assign({}, doc.autoPool || {}, dirtyMeta);
+      touched = true;
+    }
     return touched;
   }
 
-  function zhClass(n) { return n == null || n < 0 ? "" : n <= 2 ? "orphan" : n <= 10 ? "angle" : "stale"; }
-  function zhText(n) { return n == null || n < 0 ? "中文网未查" : n <= 2 ? `中文网 ${n} 篇 · 孤儿` : n <= 10 ? `中文网 ${n} 篇 · 要换角度` : `中文网 ${n} 篇 · 已写烂`; }
+  function zhClass(n, pool) {
+    if (n == null || n < 0) return "";
+    if (pool === "auto") return n <= 2 ? "orphan" : "hot";
+    return n <= 2 ? "orphan" : n <= 10 ? "angle" : "stale";
+  }
+
+  function zhText(n, pool) {
+    if (n == null || n < 0) return "中文网未查";
+    if (pool === "auto") return n <= 2 ? `中文网 ${n} 篇` : `中文网 ${n} 篇 · 热点`;
+    return n <= 2 ? `中文网 ${n} 篇 · 孤儿` : n <= 10 ? `中文网 ${n} 篇 · 要换角度` : `中文网 ${n} 篇 · 已写烂`;
+  }
+
+  function dispatchBadge(ds) {
+    if (ds === "ready") return { cls: "ds-ready", text: "待Bot拉取" };
+    if (ds === "dispatched") return { cls: "ds-dispatched", text: "已派发给Bot" };
+    if (ds === "done") return { cls: "ds-done", text: "已出稿" };
+    return null;
+  }
 
   function renderDays() {
     const box = $("#days");
@@ -343,18 +438,121 @@ details.story p { margin: 6px 0 0; white-space: pre-wrap; }
     });
   }
 
+  function renderPools() {
+    const box = $("#pools");
+    if (!hasAutoPool()) {
+      box.hidden = true;
+      box.textContent = "";
+      return;
+    }
+    const mCnt = state.items.filter(i => itemPool(i) === "manual").length;
+    const aCnt = state.items.filter(i => itemPool(i) === "auto").length;
+    const tabs = [
+      { key: "manual", label: "手动选题池", cnt: mCnt, cls: "" },
+      { key: "auto", label: "自动选题池", cnt: aCnt, cls: "auto" },
+      { key: "all", label: "全部", cnt: state.items.length, cls: "" },
+    ];
+    box.hidden = false;
+    box.textContent = "";
+    tabs.forEach(t => {
+      const b = el("button", "pool-tab" + (t.cls ? " " + t.cls : ""));
+      b.type = "button";
+      b.dataset.pool = t.key;
+      b.setAttribute("aria-pressed", String(state.pool === t.key));
+      b.append(t.label, el("span", "cnt", String(t.cnt)));
+      b.onclick = () => {
+        state.pool = t.key;
+        state.userPickedPool = true;
+        renderPools();
+        renderAutoBar();
+        renderFilters();
+        renderTally();
+        renderList();
+      };
+      box.append(b);
+    });
+  }
+
+  function renderAutoBar() {
+    const bar = $("#auto-bar");
+    if (!hasAutoPool() || state.pool !== "auto") {
+      bar.hidden = true;
+      return;
+    }
+    bar.hidden = false;
+    const autoItems = state.items.filter(i => itemPool(i) === "auto");
+    const doc = state.dayDocs[state.day] || {};
+    const meta = doc.autoPool || {};
+    const useItems = autoItems.filter(i => i.pick === "use");
+    const readyOrWait = useItems.filter(i => !i.dispatchStatus || i.dispatchStatus === "ready");
+    const unconfirmedUse = useItems.filter(i => !i.dispatchStatus);
+    const dispatched = autoItems.filter(i => i.dispatchStatus === "dispatched" || i.dispatchStatus === "done");
+
+    const info = $("#auto-bar-info");
+    info.textContent = "";
+    const line1 = `自动选题池 · 已选采用 ${useItems.length} 条（待派发 ${readyOrWait.length}｜已派发 ${dispatched.length}）`;
+    const small = el("small");
+    if (meta.readyToDispatch && meta.confirmedAt) {
+      const tStr = meta.confirmedAt.replace("T", " ").replace("Z", " UTC");
+      small.textContent = unconfirmedUse.length
+        ? `上次确认于 ${tStr}，新增 ${unconfirmedUse.length} 条可再次点击追加提交给 Bot`
+        : `已确认提交给 Bot（${tStr}），Bot 将自动读取已采用条目`;
+    } else {
+      small.textContent = "逐条点「采用 / 不要」后，点击右侧按钮通知 Bot 拉取交给自动写稿";
+    }
+    info.append(line1, small);
+
+    const btn = $("#btn-confirm-auto");
+    btn.disabled = readyOrWait.length === 0;
+    btn.textContent = meta.readyToDispatch && !unconfirmedUse.length
+      ? `已提交给 Bot（${readyOrWait.length} 条）`
+      : (meta.readyToDispatch ? `追加提交给 Bot（${readyOrWait.length} 条）` : `确认已选，交给 Bot（${readyOrWait.length} 条）`);
+  }
+
+  function renderFilters() {
+    const box = $("#filters");
+    const poolItems = currentPoolItems();
+    const kindsSet = new Set(poolItems.map(i => i.kind).filter(Boolean));
+    const orderedKinds = [
+      ...KIND_ORDER.filter(k => kindsSet.has(k)),
+      ...[...kindsSet].filter(k => !KIND_ORDER.includes(k)),
+    ];
+    const opts = [{ key: "all", label: "全部" }];
+    orderedKinds.forEach(k => opts.push({ key: k, label: k }));
+    if (hasAutoPool() && state.pool === "auto") {
+      opts.push({ key: "use", label: "已采用" });
+    }
+    opts.push({ key: "pending", label: "只看没批的" });
+
+    if (!opts.some(o => o.key === state.filter)) {
+      state.filter = "all";
+    }
+    box.textContent = "";
+    opts.forEach(o => {
+      const b = el("button", "chip", o.label);
+      b.type = "button";
+      b.dataset.f = o.key;
+      b.setAttribute("aria-pressed", String(state.filter === o.key));
+      box.append(b);
+    });
+  }
+
   function renderTally() {
-    const all = state.items.length;
-    if (!all) {
+    const poolItems = currentPoolItems();
+    const all = poolItems.length;
+    if (!state.items.length) {
       $("#tally").textContent = state.day ? `${state.day} · 0 条` : "等待数据";
       return;
     }
-    const use = state.items.filter(i => i.pick === "use").length;
-    const skip = state.items.filter(i => i.pick === "skip").length;
+    const use = poolItems.filter(i => i.pick === "use").length;
+    const skip = poolItems.filter(i => i.pick === "skip").length;
+    const poolPrefix = hasAutoPool()
+      ? (state.pool === "manual" ? "手动池 · " : state.pool === "auto" ? "自动池 · " : "全池 · ")
+      : "";
     const t = $("#tally");
     t.textContent = "";
     t.append(
-      `${state.day} · 共 `, el("b", null, String(all)),
+      `${state.day} · ${poolPrefix}共 `, el("b", null, String(all)),
       " 条 · 采用 ", el("b", null, String(use)),
       " · 不要 ", el("b", null, String(skip)),
       " · 待批 ", el("b", null, String(all - use - skip))
@@ -383,20 +581,24 @@ details.story p { margin: 6px 0 0; white-space: pre-wrap; }
   async function flushDay(day) {
     if (state.inFlight[day]) return;
     const dirtyMap = loadDirtyFromStorage(day);
+    const dirtyMeta = loadDirtyMetaFromStorage(day);
     const snapshotIds = Object.keys(dirtyMap);
-    if (!snapshotIds.length) return;
+    if (!snapshotIds.length && !dirtyMeta) return;
     const snapshot = {};
     snapshotIds.forEach(id => { snapshot[id] = { ...dirtyMap[id] }; });
+    const metaSnapshot = dirtyMeta ? { ...dirtyMeta } : null;
 
     state.inFlight[day] = true;
     markSavedStatus(day, snapshotIds, "保存中…", false);
 
     try {
       if (state.mode === "local") {
+        const body = { patches: snapshot };
+        if (metaSnapshot) body.autoPool = metaSnapshot;
         const r = await fetch(`/api/day/${encodeURIComponent(day)}`, {
           method: "PUT",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ patches: snapshot }),
+          body: JSON.stringify(body),
         });
         if (!r.ok) throw new Error(`HTTP ${r.status}`);
         const updated = await r.json();
@@ -409,7 +611,7 @@ details.story p { margin: 6px 0 0; white-space: pre-wrap; }
           doc = fresh.data;
           sha = fresh.sha;
         }
-        applyDirtyPatches(doc, dirtyMap);
+        applyDirtyPatches(doc, dirtyMap, dirtyMeta);
         try {
           const res = await ghPutJson(`data/days/${day}.json`, doc, sha, `批注 ${day}`);
           state.dayDocs[day] = doc;
@@ -417,7 +619,7 @@ details.story p { margin: 6px 0 0; white-space: pre-wrap; }
         } catch (putErr) {
           if (putErr && (putErr.status === 409 || putErr.status === 422)) {
             const fresh = await fetchDayDoc(day);
-            applyDirtyPatches(fresh.data, loadDirtyFromStorage(day));
+            applyDirtyPatches(fresh.data, loadDirtyFromStorage(day), loadDirtyMetaFromStorage(day));
             const res2 = await ghPutJson(`data/days/${day}.json`, fresh.data, fresh.sha, `批注 ${day}`);
             state.dayDocs[day] = fresh.data;
             state.dayShas[day] = res2.content && res2.content.sha ? res2.content.sha : fresh.sha;
@@ -427,30 +629,44 @@ details.story p { margin: 6px 0 0; white-space: pre-wrap; }
         }
       }
 
-      // 清理本次已成功写入的快照（如果在写入期间用户又改了同一条，保留最新修改继续下一轮写入）
       const curDirty = loadDirtyFromStorage(day);
       const doneIds = [];
       snapshotIds.forEach(id => {
         const c = curDirty[id];
         const s = snapshot[id];
-        if (c && c.pickedAt === s.pickedAt && c.pick === s.pick && c.userTitle === s.userTitle) {
+        if (
+          c &&
+          c.pickedAt === s.pickedAt &&
+          c.pick === s.pick &&
+          c.userTitle === s.userTitle &&
+          c.dispatchStatus === s.dispatchStatus
+        ) {
           delete curDirty[id];
           doneIds.push(id);
         }
       });
       persistDirtyToStorage(day);
+
+      const curMeta = loadDirtyMetaFromStorage(day);
+      if (metaSnapshot && curMeta && curMeta.confirmedAt === metaSnapshot.confirmedAt) {
+        state.dirtyMeta[day] = null;
+        persistDirtyMetaToStorage(day);
+      }
+
       markSavedStatus(day, doneIds, "已保存", false);
       status("");
+      if (day === state.day) renderAutoBar();
     } catch (e) {
       markSavedStatus(day, snapshotIds, "暂存本地，待重试", true);
       status(`保存同步失败（${e.message || "网络异常"}），批注已暂存浏览器本地，点右上角「刷新」可自动重传。`, true);
     } finally {
       state.inFlight[day] = false;
-      if (Object.keys(loadDirtyFromStorage(day)).length > 0 && !state.timers[day]) {
-        // 若仍有新改动在排队（且不是刚失败的同一批），继续刷入
+      if (hasPendingChanges(day) && !state.timers[day]) {
         const remaining = loadDirtyFromStorage(day);
-        const hasNewer = Object.keys(remaining).some(id => !snapshot[id] || remaining[id].pickedAt !== snapshot[id].pickedAt);
-        if (hasNewer) scheduleFlush(day);
+        const remMeta = loadDirtyMetaFromStorage(day);
+        const hasNewerItem = Object.keys(remaining).some(id => !snapshot[id] || remaining[id].pickedAt !== snapshot[id].pickedAt);
+        const hasNewerMeta = Boolean(remMeta && (!metaSnapshot || remMeta.confirmedAt !== metaSnapshot.confirmedAt));
+        if (hasNewerItem || hasNewerMeta) scheduleFlush(day);
       }
     }
   }
@@ -460,6 +676,10 @@ details.story p { margin: 6px 0 0; white-space: pre-wrap; }
     const now = new Date().toISOString();
     Object.assign(it, patch, { pickedAt: now, synced: false });
 
+    if (itemPool(it) === "auto" && it.pick !== "use" && it.dispatchStatus === "ready") {
+      it.dispatchStatus = "";
+    }
+
     cardEl.classList.toggle("use", it.pick === "use");
     cardEl.classList.toggle("skip", it.pick === "skip");
     bu.setAttribute("aria-pressed", String(it.pick === "use"));
@@ -467,26 +687,40 @@ details.story p { margin: 6px 0 0; white-space: pre-wrap; }
     savedEl.textContent = "保存中…";
     savedEl.classList.remove("err");
     renderTally();
+    renderAutoBar();
 
     const dirtyMap = loadDirtyFromStorage(day);
-    dirtyMap[it.id] = {
+    const entry = {
       pick: it.pick || "",
       userTitle: it.userTitle || "",
       pickedAt: now,
       synced: false,
     };
+    if (itemPool(it) === "auto" || it.dispatchStatus) {
+      entry.dispatchStatus = it.dispatchStatus || "";
+    }
+    dirtyMap[it.id] = entry;
     persistDirtyToStorage(day);
     scheduleFlush(day);
   }
 
   function card(it) {
-    const a = el("article", "card" + (it.pick === "use" ? " use" : it.pick === "skip" ? " skip" : ""));
+    const p = itemPool(it);
+    const a = el("article", "card" + (p === "auto" ? " auto-item" : "") + (it.pick === "use" ? " use" : it.pick === "skip" ? " skip" : ""));
     const slug = el("div", "slug");
-    slug.append(el("span", "no", "#" + String(it.order || "").padStart(2, "0")));
+    const noLabel = p === "auto" && it.poolOrder
+      ? `#A${String(it.poolOrder).padStart(2, "0")}`
+      : "#" + String(it.order || "").padStart(2, "0");
+    const noEl = el("span", "no", noLabel);
+    if (p === "auto" && it.order) noEl.title = `全局序号 #${String(it.order).padStart(2, "0")} (${it.id})`;
+    slug.append(noEl);
+    if (p === "auto" && state.pool === "all") slug.append(el("span", "tag pool-auto", "自动池"));
     if (it.kind) slug.append(el("span", "tag", it.kind));
     if (it.dir) slug.append(el("span", "tag", it.dir));
     if (it.side) slug.append(el("span", "tag", it.side));
-    const z = el("span", "zh " + zhClass(it.zh), zhText(it.zh));
+    const dsInfo = dispatchBadge(it.dispatchStatus);
+    if (dsInfo) slug.append(el("span", "tag " + dsInfo.cls, dsInfo.text));
+    const z = el("span", "zh " + zhClass(it.zh, p), zhText(it.zh, p));
     if (it.zhNote) z.title = it.zhNote;
     slug.append(z);
     if (it.level) slug.append(el("span", "level", it.level === "实" ? "读过原文" : "只读到摘要或标题"));
@@ -520,7 +754,10 @@ details.story p { margin: 6px 0 0; white-space: pre-wrap; }
 
     const mine = el("div", "mine");
     const tid = "mine-" + it.id;
-    const lab = el("label", null, "批注 / 等级 / 改写标题（如 A、B、C 或理由，下次跑自动读回样本库）");
+    const labText = p === "auto"
+      ? "批注 / 等级 / 给 AI 写稿的角度提示（可选，下次跑自动沉淀到自动池规则）"
+      : "批注 / 等级 / 改写标题（如 A、B、C 或理由，下次跑自动读回样本库）";
+    const lab = el("label", null, labText);
     lab.htmlFor = tid;
     const ta = el("textarea");
     ta.id = tid;
@@ -567,8 +804,14 @@ details.story p { margin: 6px 0 0; white-space: pre-wrap; }
     const list = $("#list");
     state.savedEls = {};
     if (!state.items.length) return;
+    const poolItems = currentPoolItems();
     const f = state.filter;
-    const shown = state.items.filter(i => f === "all" ? true : f === "pending" ? !i.pick : i.kind === f);
+    const shown = poolItems.filter(i => {
+      if (f === "all") return true;
+      if (f === "pending") return !i.pick;
+      if (f === "use") return i.pick === "use";
+      return i.kind === f;
+    });
     list.textContent = "";
     if (!shown.length) {
       const e = el("div", "empty");
@@ -579,14 +822,26 @@ details.story p { margin: 6px 0 0; white-space: pre-wrap; }
     shown.forEach(it => list.append(card(it)));
   }
 
+  function renderAllForDay() {
+    if (!hasAutoPool()) {
+      state.pool = "manual";
+    } else if (!state.userPickedPool) {
+      state.pool = "manual";
+    }
+    renderPools();
+    renderAutoBar();
+    renderFilters();
+    renderTally();
+    renderList();
+  }
+
   async function selectDay(id, forceReload = false) {
     if (!id) return;
     state.day = id;
     renderDays();
     if (!forceReload && state.dayDocs[id]) {
       state.items = state.dayDocs[id].items || [];
-      renderTally();
-      renderList();
+      renderAllForDay();
       return;
     }
     status(`正在读取 ${id} 选题…`);
@@ -598,13 +853,13 @@ details.story p { margin: 6px 0 0; white-space: pre-wrap; }
       })).sort((a, b) => (a.order || 0) - (b.order || 0));
       data.items = items;
       const dirtyMap = loadDirtyFromStorage(id);
-      const hadDirty = applyDirtyPatches(data, dirtyMap);
+      const dirtyMeta = loadDirtyMetaFromStorage(id);
+      const hadDirty = applyDirtyPatches(data, dirtyMap, dirtyMeta);
       state.dayDocs[id] = data;
       state.dayShas[id] = sha;
       if (state.day === id) {
         state.items = items;
-        renderTally();
-        renderList();
+        renderAllForDay();
       }
       status("");
       if (hadDirty) flushDay(id);
@@ -658,6 +913,41 @@ details.story p { margin: 6px 0 0; white-space: pre-wrap; }
     document.querySelectorAll("#filters .chip").forEach(c => c.setAttribute("aria-pressed", String(c === b)));
     renderList();
   });
+
+  $("#btn-confirm-auto").onclick = () => {
+    const day = state.day;
+    if (!day || !state.dayDocs[day]) return;
+    const now = new Date().toISOString();
+    const autoItems = state.items.filter(i => itemPool(i) === "auto");
+    const toReady = autoItems.filter(i => i.pick === "use" && (!i.dispatchStatus || i.dispatchStatus === ""));
+    const dirtyMap = loadDirtyFromStorage(day);
+    toReady.forEach(it => {
+      it.dispatchStatus = "ready";
+      it.pickedAt = it.pickedAt || now;
+      dirtyMap[it.id] = {
+        pick: it.pick || "use",
+        userTitle: it.userTitle || "",
+        pickedAt: it.pickedAt,
+        synced: Boolean(it.synced),
+        dispatchStatus: "ready",
+      };
+    });
+    persistDirtyToStorage(day);
+
+    const meta = Object.assign({}, state.dayDocs[day].autoPool || {}, {
+      count: autoItems.length,
+      readyToDispatch: true,
+      confirmedAt: now,
+    });
+    state.dayDocs[day].autoPool = meta;
+    state.dirtyMeta[day] = meta;
+    persistDirtyMetaToStorage(day);
+
+    renderAutoBar();
+    renderList();
+    status("正在将自动选题池确认状态同步到仓库…");
+    flushDay(day);
+  };
 
   $("#btn-refresh").onclick = () => {
     if (state.day) delete state.dayDocs[state.day];
